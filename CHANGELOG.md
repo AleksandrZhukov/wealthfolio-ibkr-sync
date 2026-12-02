@@ -11,10 +11,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Renamed to IBKR Sync. The addon id is now `ibkr-sync` (was `ibkr-multi-import`),
   and the repository is `AleksandrZhukov/wealthfolio-ibkr-sync`
-- Wealthfolio treats it as a new addon. It does not see the Flex token,
-  connections, or transaction IDs saved by `ibkr-multi-import`: enter the token
-  and connections again, and do not re-import periods already imported by the
-  old addon, or they import twice
 - README: the Flex Query setup matches the current IBKR screens and the
   columns the addon needs to recognise each section
 
