@@ -82,7 +82,7 @@ Add the following sections. In each section, tick **Select All** fields: the add
 <details>
 <summary><b>Cash Transactions</b> (Required)</summary>
 
-**Options:** Dividends, Withholding Tax, 871(m) Withholding, Broker Fees, Deposits & Withdrawals, Detail
+**Options:** Dividends, Payment in Lieu of Dividends, Withholding Tax, 871(m) Withholding, Broker Interest Paid, Broker Interest Received, Broker Fees, Other Fees, Deposits & Withdrawals, Detail
 
 **Required Fields:**
 - ClientAccountID, CurrencyPrimary, FXRateToBase
@@ -118,7 +118,7 @@ Splits are read from the description ("SPLIT 10 FOR 1") and imported as `SPLIT` 
 </details>
 
 <details>
-<summary><b>Statement of Funds</b> (Optional - for FX conversions)</summary>
+<summary><b>Statement of Funds</b> (Not needed: FX conversions come from the Trades section)</summary>
 
 **Options:** Base Currency Summary
 
