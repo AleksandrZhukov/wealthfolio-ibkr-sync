@@ -17,8 +17,7 @@ Started as a fork of [CoolONEOfficial/wealthfolio-ibkr-addon](https://github.com
 
 ## Installation
 
-Requires Wealthfolio 3.13 or newer. Version 1.0.0 targets the pre-sandbox addon
-runtime and does not load on Wealthfolio 3.6+.
+Requires Wealthfolio 3.13 or newer. Version 1.0.0 targets the pre-sandbox addon runtime and does not load on Wealthfolio 3.6+.
 
 ### From GitHub Releases
 

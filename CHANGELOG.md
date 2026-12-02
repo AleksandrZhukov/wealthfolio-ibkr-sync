@@ -9,10 +9,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
-- Renamed to IBKR Sync. The addon id is now `ibkr-sync` (was `ibkr-multi-import`),
-  and the repository is `AleksandrZhukov/wealthfolio-ibkr-sync`
-- README: the Flex Query setup matches the current IBKR screens and the
-  columns the addon needs to recognise each section
+- Renamed to IBKR Sync. The addon id is now `ibkr-sync` (was `ibkr-multi-import`), and the repository is `AleksandrZhukov/wealthfolio-ibkr-sync`
+- README: the Flex Query setup matches the current IBKR screens and the columns the addon needs to recognise each section
 
 ## [1.6.6] - 2026-11-25
 
@@ -24,8 +22,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
-- Sidebar icon is the IBKR logo (SVG data URL). Hosts without custom icon
-  support show their fallback icon
+- Sidebar icon is the IBKR logo (SVG data URL). Hosts without custom icon support show their fallback icon
 
 ## [1.6.4] - 2026-11-14
 
