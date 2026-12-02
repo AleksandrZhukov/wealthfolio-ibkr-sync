@@ -1,5 +1,5 @@
 /**
- * Shared constants for the IBKR Multi-Currency Import addon
+ * Shared constants for the IBKR Sync addon
  */
 
 // ==================== Timing Constants ====================

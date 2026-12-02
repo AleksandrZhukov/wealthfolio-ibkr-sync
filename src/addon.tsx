@@ -14,7 +14,7 @@ import {
 import { processFlexQueryConfig, syncLock } from "./lib/auto-fetch-processor";
 import { getErrorMessage } from "./lib/shared-utils";
 
-const ADDON_ID = "ibkr-multi-import";
+const ADDON_ID = "ibkr-sync";
 const ROUTE_IMPORT = "import";
 
 /**
@@ -60,7 +60,7 @@ const queryClient = new QueryClient({
 });
 
 /**
- * IBKR Multi-Currency Import Addon
+ * IBKR Sync
  *
  * This addon provides a comprehensive import solution for Interactive Brokers (IBKR)
  * activity statements. It supports:
@@ -81,7 +81,7 @@ export function enable(ctx: AddonContext) {
   let isDisabled = false;
 
   // Route ids must match `contributes.routes` in manifest.json; the host mounts
-  // them under /addons/ibkr-multi-import and draws the sidebar links itself.
+  // them under /addons/ibkr-sync and draws the sidebar links itself.
   ctx.router.add({
     id: ROUTE_IMPORT,
     path: `/addons/${ADDON_ID}`,

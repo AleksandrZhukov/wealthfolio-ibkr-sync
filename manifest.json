@@ -1,9 +1,9 @@
 {
-  "id": "ibkr-multi-import",
-  "name": "IBKR Multi-Currency Import",
-  "version": "1.6.6",
-  "description": "Import IBKR transactions via CSV files or Flex Query API with automatic multi-currency account creation",
-  "author": "Nikolai Trukhin",
+  "id": "ibkr-sync",
+  "name": "IBKR Sync",
+  "version": "2.0.0",
+  "description": "Sync Interactive Brokers activity into Wealthfolio via Flex Query API or CSV statements, one account per currency, without duplicates",
+  "author": "Oleksandr Zhukov",
   "main": "dist/addon.js",
   "sdkVersion": "3.13.0",
   "minWealthfolioVersion": "3.13.0",
@@ -88,9 +88,9 @@
       "purpose": "Download Flex Query statements from IBKR (ndcdyn.interactivebrokers.com only)"
     }
   ],
-  "homepage": "https://github.com/AleksandrZhukov/wealthfolio-ibkr-addon",
-  "repository": "https://github.com/AleksandrZhukov/wealthfolio-ibkr-addon",
-  "bugs": "https://github.com/AleksandrZhukov/wealthfolio-ibkr-addon/issues",
+  "homepage": "https://github.com/AleksandrZhukov/wealthfolio-ibkr-sync",
+  "repository": "https://github.com/AleksandrZhukov/wealthfolio-ibkr-sync",
+  "bugs": "https://github.com/AleksandrZhukov/wealthfolio-ibkr-sync/issues",
   "license": "MIT",
   "keywords": [
     "ibkr",

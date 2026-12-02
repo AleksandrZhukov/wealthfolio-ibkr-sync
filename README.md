@@ -1,6 +1,8 @@
-# IBKR Multi-Currency Import Addon
+# IBKR Sync for Wealthfolio
 
-A comprehensive import solution for Interactive Brokers (IBKR) activity statements with multi-currency support and Flex Query API integration.
+Syncs Interactive Brokers (IBKR) activity into Wealthfolio through the Flex Query API or CSV activity statements, with one account per currency.
+
+Started as a fork of [CoolONEOfficial/wealthfolio-ibkr-addon](https://github.com/CoolONEOfficial/wealthfolio-ibkr-addon) by Nikolai Trukhin and has been rewritten since. It is not affiliated with Wealthfolio or Interactive Brokers.
 
 ## Features
 
@@ -20,17 +22,11 @@ runtime and does not load on Wealthfolio 3.6+.
 
 ### From GitHub Releases
 
-1. Go to the [Releases](https://github.com/AleksandrZhukov/wealthfolio-ibkr-addon/releases) page
+1. Go to the [Releases](https://github.com/AleksandrZhukov/wealthfolio-ibkr-sync/releases) page
 2. Download the latest `.zip` file
 3. Open Wealthfolio → Settings → Addons
 4. Click "Install from File" and select the downloaded ZIP
 5. Enable the addon and grant required permissions
-
-### From Wealthfolio Store
-
-1. Open Wealthfolio → Settings → Addons → Store
-2. Find "IBKR Multi-Currency Import"
-3. Click Install
 
 ## Usage
 
@@ -235,8 +231,8 @@ This addon requires the following permissions:
 
 ```bash
 # Clone the repository
-git clone https://github.com/CoolONEOfficial/wealthfolio-ibkr-addon.git
-cd wealthfolio-ibkr-addon
+git clone https://github.com/AleksandrZhukov/wealthfolio-ibkr-sync.git
+cd wealthfolio-ibkr-sync
 
 # Install dependencies
 pnpm install
@@ -286,12 +282,13 @@ Contributions are welcome! Please feel free to submit a Pull Request.
 
 MIT License - see [LICENSE](LICENSE) for details.
 
-## Author
+## Authors
 
-Nikolai Trukhin
+- Oleksandr Zhukov
+- Nikolai Trukhin (original addon)
 
 ## Links
 
-- [GitHub Repository](https://github.com/CoolONEOfficial/wealthfolio-ibkr-addon)
-- [Issue Tracker](https://github.com/CoolONEOfficial/wealthfolio-ibkr-addon/issues)
+- [GitHub Repository](https://github.com/AleksandrZhukov/wealthfolio-ibkr-sync)
+- [Issue Tracker](https://github.com/AleksandrZhukov/wealthfolio-ibkr-sync/issues)
 - [Wealthfolio](https://wealthfolio.app)

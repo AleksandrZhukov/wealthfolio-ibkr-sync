@@ -26,7 +26,7 @@ app.get('/status', (req, res) => {
   res.json({
     status: 'running',
     version: '1.0.0',
-    name: 'ibkr-multi-import'
+    name: 'ibkr-sync'
   });
 });
 

@@ -1,5 +1,5 @@
 /**
- * Shared type definitions for the IBKR Multi-Currency Import addon
+ * Shared type definitions for the IBKR Sync addon
  */
 import type { Account, ActivityImport, ActivityDetails } from "@wealthfolio/addon-sdk";
 

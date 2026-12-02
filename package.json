@@ -1,17 +1,17 @@
 {
-  "name": "wealthfolio-ibkr-addon",
-  "version": "1.6.6",
-  "description": "Import IBKR transactions via CSV files or Flex Query API with automatic multi-currency account creation",
+  "name": "wealthfolio-ibkr-sync",
+  "version": "2.0.0",
+  "description": "Sync Interactive Brokers activity into Wealthfolio via Flex Query API or CSV statements, one account per currency, without duplicates",
   "type": "module",
   "main": "dist/addon.js",
-  "author": "Nikolai Trukhin",
+  "author": "Oleksandr Zhukov",
   "license": "MIT",
-  "homepage": "https://github.com/CoolONEOfficial/wealthfolio-ibkr-addon",
+  "homepage": "https://github.com/AleksandrZhukov/wealthfolio-ibkr-sync",
   "repository": {
     "type": "git",
-    "url": "https://github.com/CoolONEOfficial/wealthfolio-ibkr-addon"
+    "url": "https://github.com/AleksandrZhukov/wealthfolio-ibkr-sync"
   },
-  "bugs": "https://github.com/CoolONEOfficial/wealthfolio-ibkr-addon/issues",
+  "bugs": "https://github.com/AleksandrZhukov/wealthfolio-ibkr-sync/issues",
   "keywords": [
     "wealthfolio",
     "addon",
@@ -85,5 +85,8 @@
     "react-hook-form": "^7.57.0",
     "sonner": "^2.0.4",
     "zod": "^3.25.60"
-  }
+  },
+  "contributors": [
+    "Nikolai Trukhin"
+  ]
 }
