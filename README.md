@@ -67,7 +67,7 @@ Add the following sections. In each section, tick **Select All** fields: the add
 <details>
 <summary><b>Trades</b> (Required)</summary>
 
-**Options:** Execution
+**Options:** Execution only. Symbol Summary, Asset Class, Order and Closed Lots add rows for the same trades, and the addon does not filter them out
 
 **Required Fields:**
 - ClientAccountID, CurrencyPrimary, FXRateToBase
