@@ -57,12 +57,12 @@ To use automatic transaction fetching via IBKR Flex Query API:
 #### Step 1: Create Activity Flex Query
 
 1. Log in to [IBKR Account Management](https://www.interactivebrokers.com/sso/Login)
-2. Navigate to **Reports > Flex Queries > Activity Flex Query**
+2. Navigate to **Performance & Reports > Flex Queries > Activity Flex Query**
 3. Click **Create** or **+** to add a new query
 
 #### Step 2: Configure Required Sections
 
-Add the following sections with their required fields:
+Add the following sections. In each section, tick **Select All** fields: the addon recognises a section by its columns, so a section with a missing column is skipped. The lists below are the minimum.
 
 <details>
 <summary><b>Trades</b> (Required)</summary>
@@ -73,6 +73,7 @@ Add the following sections with their required fields:
 - ClientAccountID, CurrencyPrimary, FXRateToBase
 - AssetClass, Symbol, Description, ISIN
 - TradeID, DateTime, TradeDate, SettleDateTarget
+- TransactionType, Exchange, ListingExchange
 - Quantity, TradePrice, Proceeds, Taxes, IBCommission, NetCash
 - Buy/Sell, TransactionID
 
@@ -103,7 +104,7 @@ Splits are read from the description ("SPLIT 10 FOR 1") and imported as `SPLIT` 
 </details>
 
 <details>
-<summary><b>Transfers</b> (Required)</summary>
+<summary><b>Transfers</b> (Needed only for transfers between accounts or brokers)</summary>
 
 **Options:** Transfer
 
@@ -111,7 +112,7 @@ Splits are read from the description ("SPLIT 10 FOR 1") and imported as `SPLIT` 
 - ClientAccountID, CurrencyPrimary, FXRateToBase
 - AssetClass, Symbol, Description, ISIN
 - Date, DateTime, SettleDate
-- Type, Direction, Quantity, TransferPrice
+- Type, Direction, TransferCompany, CashTransfer, Quantity, TransferPrice
 - TransactionID
 
 </details>
@@ -142,6 +143,8 @@ Splits are read from the description ("SPLIT 10 FOR 1") and imported as `SPLIT` 
 | **Include section code and line descriptor?** | No |
 | **Period** | Last 365 Calendar Days |
 
+In **Accounts**, add every IBKR account you want to sync. One query can cover several accounts: each one gets its own Wealthfolio accounts.
+
 #### Step 4: General Configuration
 
 | Setting | Value |
@@ -149,14 +152,18 @@ Splits are read from the description ("SPLIT 10 FOR 1") and imported as `SPLIT` 
 | **Date Format** | `yyyy-MM-dd` |
 | **Time Format** | `HHmmss` |
 | **Date/Time Separator** | `' '` (single-space) |
-| **Include Canceled Trades?** | No |
+| **Profit and Loss** | Default |
+| **Include Offsetting Trade/Cancel Pairs?** | No |
 | **Include Currency Rates?** | No |
+| **Include Audit Trail Fields?** | No |
+| **Display Account Alias in Place of Account ID?** | No |
+| **Breakout by Day?** | No |
 
 #### Step 5: Generate Flex Web Service Token
 
-1. In IBKR Account Management, go to **Reports > Flex Queries**
-2. At the bottom, find **Flex Web Service**
-3. Click **Generate Token** (or view existing token)
+1. In IBKR Account Management, go to **Performance & Reports > Flex Queries**
+2. In the **Flex Web Service Configuration** panel, click the gear icon
+3. Click **Generate New Token** and pick the longest expiry. A new token replaces the old one
 4. Copy and save the token securely
 
 #### Step 6: Configure in Wealthfolio
@@ -164,7 +171,7 @@ Splits are read from the description ("SPLIT 10 FOR 1") and imported as `SPLIT` 
 1. Open Wealthfolio → **IBKR**
 2. Save your **Flex Web Service Token** in the **Flex Token** card
 3. Click **Add connection**
-4. Enter your **Query ID** (shown at the top of your Flex Query)
+4. Enter your **Query ID** (click the info icon next to the query in the Flex Queries list)
 5. Give it a name (e.g., "Main Account")
 6. Enable **auto-fetch** for automatic syncing, then click **Sync now** for the first sync
 

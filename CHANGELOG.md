@@ -15,6 +15,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   connections, or transaction IDs saved by `ibkr-multi-import`: enter the token
   and connections again, and do not re-import periods already imported by the
   old addon, or they import twice
+- README: the Flex Query setup matches the current IBKR screens and the
+  columns the addon needs to recognise each section
 
 ## [1.6.6] - 2026-11-25
 
