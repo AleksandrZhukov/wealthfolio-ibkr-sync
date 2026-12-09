@@ -644,15 +644,15 @@ describe("Ticker Resolver Edge Cases", () => {
     });
   });
 
-  describe("Yahoo Finance API fallback", () => {
+  describe("Fallback when Wealthfolio search finds nothing", () => {
     let originalFetch: typeof global.fetch;
     let mockStorage: Record<string, string>;
 
     beforeEach(() => {
       originalFetch = global.fetch;
+      global.fetch = vi.fn();
       mockStorage = {};
 
-      // Mock localStorage
       const storageMock: Storage = {
         getItem: vi.fn((key: string) => mockStorage[key] || null),
         setItem: vi.fn((key: string, value: string) => {
@@ -679,213 +679,25 @@ describe("Ticker Resolver Edge Cases", () => {
       global.fetch = originalFetch;
     });
 
-    it("should fall back to Yahoo Finance when Wealthfolio search returns nothing", async () => {
-      // Mock fetch for Yahoo Finance search and validation
-      global.fetch = vi
-        .fn()
-        .mockResolvedValueOnce({
-          ok: true,
-          json: async () => ({
-            quotes: [{ symbol: "TEST.L", longname: "Test Stock", shortname: "Test" }],
-          }),
-        })
-        .mockResolvedValueOnce({
-          ok: true,
-          json: async () => ({ chart: { result: [{}] } }), // No error = valid ticker
-        });
+    it.each([
+      { symbol: "NETERR", exchange: "LSE", currency: "GBP", expected: "NETERR.L" },
+      { symbol: "BADJSON", exchange: "SBF", currency: "EUR", expected: "BADJSON.PA" },
+      { symbol: "NOQUOTES", exchange: "NYSE", currency: "USD", expected: "NOQUOTES" },
+      { symbol: "INVALID", exchange: "UNKNOWN", currency: "USD", expected: "INVALID" },
+    ])(
+      "uses the symbol + exchange suffix for $symbol on $exchange without direct network calls",
+      async ({ symbol, exchange, currency, expected }) => {
+        const result = await resolveTicker(
+          { isin: "XX0000000000", symbol, exchange, currency },
+          { searchFn: async () => [] },
+        );
 
-      // Empty search function - forces fallback to Yahoo Finance
-      const emptySearchFn = async () => [];
-
-      const result = await resolveTicker(
-        {
-          isin: "GB0000000001",
-          symbol: "TEST",
-          exchange: "LSE",
-          currency: "GBP",
-        },
-        { searchFn: emptySearchFn },
-      );
-
-      expect(result.yahooTicker).toBe("TEST.L");
-      expect(result.confidence).toBe("high");
-      expect(result.source).toBe("yfinance");
-      expect(global.fetch).toHaveBeenCalled();
-    });
-
-    it("should return fallback when Yahoo Finance search fails", async () => {
-      // Mock fetch to return error
-      global.fetch = vi.fn().mockResolvedValue({
-        ok: false,
-        status: 500,
-      });
-
-      const emptySearchFn = async () => [];
-
-      const result = await resolveTicker(
-        {
-          isin: "INVALID123456",
-          symbol: "INVALID",
-          exchange: "UNKNOWN",
-          currency: "USD",
-        },
-        { searchFn: emptySearchFn },
-      );
-
-      // Symbol+exchange fallback kicks in (UNKNOWN exchange → empty suffix)
-      expect(result.confidence).toBe("high");
-      expect(result.source).toBe("fallback");
-      expect(result.yahooTicker).toBe("INVALID");
-    });
-
-    it("should return fallback when Yahoo Finance returns no quotes", async () => {
-      global.fetch = vi.fn().mockResolvedValue({
-        ok: true,
-        json: async () => ({ quotes: [] }),
-      });
-
-      const emptySearchFn = async () => [];
-
-      const result = await resolveTicker(
-        {
-          isin: "XX0000000000",
-          symbol: "NOQUOTES",
-          exchange: "NYSE",
-          currency: "USD",
-        },
-        { searchFn: emptySearchFn },
-      );
-
-      // Symbol+exchange fallback kicks in
-      expect(result.confidence).toBe("high");
-      expect(result.source).toBe("fallback");
-      expect(result.yahooTicker).toBe("NOQUOTES");
-    });
-
-    it("should return fallback when ticker validation fails", async () => {
-      // Search succeeds but validation fails
-      global.fetch = vi
-        .fn()
-        .mockResolvedValueOnce({
-          ok: true,
-          json: async () => ({
-            quotes: [{ symbol: "INVALID", longname: "Invalid Stock" }],
-          }),
-        })
-        .mockResolvedValueOnce({
-          ok: true,
-          json: async () => ({ chart: { error: { code: "Not Found" } } }),
-        });
-
-      const emptySearchFn = async () => [];
-
-      const result = await resolveTicker(
-        {
-          isin: "US0000000000",
-          symbol: "INVALID",
-          exchange: "NYSE",
-          currency: "USD",
-        },
-        { searchFn: emptySearchFn },
-      );
-
-      // Symbol+exchange fallback kicks in when validation fails
-      expect(result.confidence).toBe("high");
-      expect(result.source).toBe("fallback");
-      expect(result.yahooTicker).toBe("INVALID");
-    });
-
-    it("should handle fetch network error gracefully", async () => {
-      global.fetch = vi.fn().mockRejectedValue(new Error("Network error"));
-
-      const emptySearchFn = async () => [];
-
-      const result = await resolveTicker(
-        {
-          isin: "GB1234567890",
-          symbol: "NETERR",
-          exchange: "LSE",
-          currency: "GBP",
-        },
-        { searchFn: emptySearchFn },
-      );
-
-      // Symbol+exchange fallback kicks in when ISIN lookup fails
-      expect(result.confidence).toBe("high");
-      expect(result.source).toBe("fallback");
-      expect(result.yahooTicker).toBe("NETERR.L");
-    });
-
-    it("should handle fetch timeout (AbortError) gracefully", async () => {
-      const abortError = new Error("Aborted");
-      abortError.name = "AbortError";
-      global.fetch = vi.fn().mockRejectedValue(abortError);
-
-      const emptySearchFn = async () => [];
-
-      const result = await resolveTicker(
-        {
-          isin: "US9999999999",
-          symbol: "TIMEOUT",
-          exchange: "NASDAQ",
-          currency: "USD",
-        },
-        { searchFn: emptySearchFn },
-      );
-
-      // Symbol+exchange fallback kicks in when ISIN lookup fails
-      expect(result.confidence).toBe("high");
-      expect(result.source).toBe("fallback");
-      expect(result.yahooTicker).toBe("TIMEOUT");
-    });
-
-    it("should handle malformed JSON response", async () => {
-      global.fetch = vi.fn().mockResolvedValue({
-        ok: true,
-        json: async () => {
-          throw new Error("Invalid JSON");
-        },
-      });
-
-      const emptySearchFn = async () => [];
-
-      const result = await resolveTicker(
-        {
-          isin: "FR0000000001",
-          symbol: "BADJSON",
-          exchange: "SBF",
-          currency: "EUR",
-        },
-        { searchFn: emptySearchFn },
-      );
-
-      // Symbol+exchange fallback kicks in when ISIN lookup fails
-      expect(result.confidence).toBe("high");
-      expect(result.source).toBe("fallback");
-      expect(result.yahooTicker).toBe("BADJSON.PA");
-    });
-
-    it("should skip Yahoo Finance search when no ISIN provided", async () => {
-      // Should go directly to symbol+exchange fallback without calling Yahoo Finance
-      global.fetch = vi.fn();
-
-      const emptySearchFn = async () => [];
-
-      const result = await resolveTicker(
-        {
-          isin: "", // Empty ISIN
-          symbol: "NOISIN",
-          exchange: "NYSE",
-          currency: "USD",
-        },
-        { searchFn: emptySearchFn },
-      );
-
-      // Symbol+exchange fallback kicks in
-      expect(result.confidence).toBe("high");
-      expect(result.source).toBe("fallback");
-      expect(result.yahooTicker).toBe("NOISIN");
-    });
+        expect(result.yahooTicker).toBe(expected);
+        expect(result.confidence).toBe("high");
+        expect(result.source).toBe("fallback");
+        expect(global.fetch).not.toHaveBeenCalled();
+      },
+    );
   });
 });
 
@@ -1653,12 +1465,6 @@ describe("ADR/OTC Stock Handling", () => {
     });
 
     it("should fallback to HESAY for PINK exchange when search returns empty", async () => {
-      // Mock fetch to return empty results from Yahoo Finance
-      global.fetch = vi.fn().mockResolvedValue({
-        ok: true,
-        json: async () => ({ quotes: [] }),
-      });
-
       const emptySearchFn = async () => [];
 
       const result = await resolveTicker(

@@ -37,20 +37,19 @@ export function accountNamePrefix(groupName: string, label?: string): string {
 }
 
 /**
- * Find the Wealthfolio account for an IBKR account and currency. The IBKR
- * account number is stored as accountNumber, so a renamed account still
- * matches; the name is the fallback for accounts created without it.
+ * Find the Wealthfolio account for an IBKR account and currency. The IBKR account number is stored as accountNumber, so a renamed account still matches. The name is the fallback only for older accounts created without an account number: an account that holds a different IBKR account number never matches by name.
  */
 export function findIbkrAccount(
   accounts: Account[],
   target: { ibkrAccount?: string; name: string; currency: string },
 ): Account | undefined {
-  return (
-    (target.ibkrAccount
-      ? accounts.find(
-          (a) => a.currency === target.currency && a.accountNumber === target.ibkrAccount,
-        )
-      : undefined) ?? accounts.find((a) => a.name === target.name && a.currency === target.currency)
+  const sameCurrency = accounts.filter((a) => a.currency === target.currency);
+  if (target.ibkrAccount) {
+    const byNumber = sameCurrency.find((a) => a.accountNumber === target.ibkrAccount);
+    if (byNumber) return byNumber;
+  }
+  return sameCurrency.find(
+    (a) => a.name === target.name && (!a.accountNumber || !target.ibkrAccount),
   );
 }
 

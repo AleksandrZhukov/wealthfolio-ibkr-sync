@@ -36,11 +36,6 @@ export const FLEX_QUERY_MAX_DELAY_MS = 30000;
  */
 export const FLEX_QUERY_ABSOLUTE_TIMEOUT_MS = 2 * 60 * 1000;
 
-/**
- * Timeout for external API requests (10 seconds)
- */
-export const API_REQUEST_TIMEOUT_MS = 10000;
-
 // ==================== Limits ====================
 
 /**

@@ -1,20 +1,16 @@
 /**
  * Ticker Resolution Utility
  *
- * Implements 4-tier strategy for resolving IBKR ISINs to Yahoo Finance tickers:
+ * Resolves IBKR instruments to Wealthfolio symbols in tiers:
  * 1. Local cache (localStorage)
- * 2. Wealthfolio search API (stub)
- * 3. Yahoo Finance ISIN search API
- * 4. Manual user selection (UI handles)
+ * 2. Wealthfolio symbol search, which queries the market-data providers configured in Wealthfolio
+ * 3. Symbol + exchange suffix
+ * 4. Low-confidence fallback for manual selection in the UI
  *
- * NO hardcoded exchange suffixes - all resolution is ISIN-based via Yahoo Finance API
+ * The add-on sandbox blocks direct network calls to market-data sites, so every lookup goes through the Wealthfolio host.
  */
 
-import {
-  API_REQUEST_TIMEOUT_MS,
-  TICKER_CACHE_MAX_ENTRIES,
-  TICKER_CACHE_MAX_AGE_MS,
-} from "./constants";
+import { TICKER_CACHE_MAX_ENTRIES, TICKER_CACHE_MAX_AGE_MS } from "./constants";
 import { getErrorMessage } from "./shared-utils";
 import type { TickerSearchResult } from "../types";
 import { debug } from "./debug-logger";
@@ -33,7 +29,7 @@ export interface TickerResolutionRequest {
 export interface TickerResolutionResult {
   yahooTicker: string | null;
   confidence: "high" | "medium" | "low" | "failed";
-  source: "cache" | "wealthfolio" | "yfinance" | "manual" | "fallback";
+  source: "cache" | "wealthfolio" | "manual" | "fallback";
   name?: string;
   alternatives?: string[];
   error?: string;
@@ -45,9 +41,6 @@ export interface TickerCacheEntry {
   name?: string;
   timestamp: string;
 }
-
-const YAHOO_FINANCE_SEARCH_URL = "https://query1.finance.yahoo.com/v1/finance/search";
-const YAHOO_FINANCE_CHART_URL = "https://query1.finance.yahoo.com/v8/finance/chart";
 
 /**
  * Check if two symbols are "compatible" for matching purposes.
@@ -403,167 +396,6 @@ async function searchWealthfolioAPI(
 }
 
 /**
- * Validate that a ticker exists on Yahoo Finance
- */
-async function validateYahooTicker(ticker: string): Promise<boolean> {
-  const controller = new AbortController();
-  const timeoutId = setTimeout(() => controller.abort(), API_REQUEST_TIMEOUT_MS);
-
-  try {
-    const url = `${YAHOO_FINANCE_CHART_URL}/${encodeURIComponent(ticker)}`;
-    const response = await fetch(url, {
-      headers: {
-        "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36",
-      },
-      signal: controller.signal,
-    });
-
-    if (!response.ok) {
-      return false;
-    }
-
-    const data = await response.json();
-    // Ticker is valid if there's no error field in the response
-    // (data?.chart?.error is undefined when ticker exists)
-    return !data?.chart?.error;
-  } catch (error) {
-    // Distinguish timeout errors from other errors for better debugging
-    if (error instanceof Error && error.name === "AbortError") {
-      debug.warn(`Ticker validation timed out for ${ticker} (>${API_REQUEST_TIMEOUT_MS}ms)`);
-    } else {
-      debug.warn(`Failed to validate ticker ${ticker}:`, error);
-    }
-    return false;
-  } finally {
-    clearTimeout(timeoutId);
-  }
-}
-
-/**
- * Tier 3: Search Yahoo Finance by ISIN
- * @param isin - The ISIN to search for
- * @param symbol - The original IBKR symbol (used for exact match validation)
- */
-async function searchYahooFinanceByISIN(
-  isin: string,
-  symbol?: string,
-): Promise<TickerResolutionResult | null> {
-  if (!isin) {
-    debug.log("[Ticker Resolver] ISIN search: no ISIN provided");
-    return null;
-  }
-
-  // Set up timeout with proper cleanup in finally block
-  const controller = new AbortController();
-  const timeoutId = setTimeout(() => controller.abort(), API_REQUEST_TIMEOUT_MS);
-
-  try {
-    const url = `${YAHOO_FINANCE_SEARCH_URL}?q=${encodeURIComponent(isin)}`;
-    debug.log(`[Ticker Resolver] Searching ISIN: ${isin}`);
-    debug.log(`[Ticker Resolver] Fetch URL: ${url}`);
-
-    debug.log(`[Ticker Resolver] Starting fetch for ${isin}...`);
-
-    const response = await fetch(url, {
-      headers: {
-        "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36",
-      },
-      signal: controller.signal,
-      mode: "cors",
-    });
-    debug.log(`[Ticker Resolver] Fetch completed for ${isin}`);
-
-    debug.log(`[Ticker Resolver] ISIN ${isin} response status: ${response.status}`);
-
-    if (!response.ok) {
-      debug.warn(`[Ticker Resolver] ISIN ${isin} search failed: HTTP ${response.status}`);
-      return null;
-    }
-
-    const data = await response.json();
-    // Validate that quotes is an array before using it
-    const quotes = Array.isArray(data?.quotes) ? data.quotes : [];
-
-    debug.log(`[Ticker Resolver] ISIN ${isin} found ${quotes.length} quotes`);
-
-    if (quotes.length > 0) {
-      // Log all results for debugging
-      quotes
-        .slice(0, 5)
-        .forEach((q: { symbol: string; longname?: string; shortname?: string }, idx: number) => {
-          debug.log(
-            `[Ticker Resolver] Yahoo result ${idx + 1}: ${q.symbol} (${q.longname || q.shortname || "N/A"})`,
-          );
-        });
-
-      // If original symbol is provided, try to find an exact match first
-      // Find compatible symbol match (exact or numeric equivalence for HK stocks)
-      if (symbol) {
-        const compatibleMatch = quotes.find((q: { symbol: string }) =>
-          areSymbolsCompatible(q.symbol, symbol),
-        );
-
-        if (compatibleMatch) {
-          const ticker = compatibleMatch.symbol;
-          debug.log(
-            `[Ticker Resolver] Found compatible symbol match in Yahoo results: ${ticker} (request: ${symbol})`,
-          );
-
-          const isValid = await validateYahooTicker(ticker);
-          debug.log(
-            `[Ticker Resolver] Ticker ${ticker} validation: ${isValid ? "VALID" : "INVALID"}`,
-          );
-
-          if (isValid) {
-            return {
-              yahooTicker: ticker,
-              confidence: "high",
-              source: "yfinance",
-              name: compatibleMatch.longname || compatibleMatch.shortname || ticker,
-            };
-          }
-        } else {
-          debug.log(
-            `[Ticker Resolver] No compatible match for ${symbol} in Yahoo ISIN results, skipping to fallback`,
-          );
-          // Don't return first result if it doesn't match - let fallback handle it
-          return null;
-        }
-      } else {
-        // No symbol provided, use first result (original behavior)
-        const quote = quotes[0];
-        const ticker = quote.symbol;
-        debug.log(`[Ticker Resolver] ISIN ${isin} → ${ticker}, validating...`);
-
-        // Validate the ticker to ensure it's accessible
-        const isValid = await validateYahooTicker(ticker);
-
-        debug.log(
-          `[Ticker Resolver] Ticker ${ticker} validation: ${isValid ? "VALID" : "INVALID"}`,
-        );
-
-        if (isValid) {
-          return {
-            yahooTicker: ticker,
-            confidence: "high",
-            source: "yfinance",
-            name: quote.longname || quote.shortname || ticker,
-          };
-        }
-      }
-    }
-  } catch (error) {
-    debug.warn(`[Ticker Resolver] ERROR - Failed to search ISIN ${isin}:`, error);
-    debug.warn(`[Ticker Resolver] Error type: ${getErrorMessage(error)}`);
-  } finally {
-    clearTimeout(timeoutId);
-  }
-
-  debug.log(`[Ticker Resolver] ISIN ${isin} resolution failed, returning null`);
-  return null;
-}
-
-/**
  * Exchange to Yahoo Finance suffix mapping
  * Used for direct symbol resolution when we know the exchange
  */
@@ -694,15 +526,7 @@ export async function resolveTicker(
     return wealthfolioResult;
   }
 
-  // Tier 3: Yahoo Finance ISIN search (with compatible symbol matching)
-  const yahooResult = await searchYahooFinanceByISIN(isin, symbol);
-  if (yahooResult) {
-    debug.log(`[Ticker Resolver] Yahoo Finance ISIN search: ${isin} → ${yahooResult.yahooTicker}`);
-    await saveToLocalCache(isin, exchange, yahooResult);
-    return yahooResult;
-  }
-
-  // Tier 4: Symbol + exchange suffix fallback
+  // Tier 3: Symbol + exchange suffix fallback
   // Used when ISIN lookup returns no compatible match (e.g., SGLN with IGLN's ISIN)
   const symbolExchangeResult = trySymbolWithExchangeSuffix(symbol, exchange);
   if (symbolExchangeResult) {
@@ -713,7 +537,7 @@ export async function resolveTicker(
     return symbolExchangeResult;
   }
 
-  // Tier 5: Minimal fallback with low confidence
+  // Tier 4: Minimal fallback with low confidence
   // Manual selection is handled by the UI component
   debug.log(`[Ticker Resolver] Minimal fallback: ${symbol} (all resolution methods failed)`);
   const fallback = createFallbackTicker(symbol);

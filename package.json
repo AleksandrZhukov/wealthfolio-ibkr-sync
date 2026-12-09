@@ -1,6 +1,6 @@
 {
   "name": "wealthfolio-ibkr-sync",
-  "version": "2.0.1",
+  "version": "2.0.2",
   "description": "Sync Interactive Brokers activity into Wealthfolio via Flex Query API or CSV statements, one account per currency, without duplicates",
   "type": "module",
   "main": "dist/addon.js",

@@ -5,6 +5,17 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.0.2] - 2026-12-09
+
+### Fixed
+
+- An account that holds a different IBKR account number no longer matches by name and currency. The name fallback applies only to older accounts without an account number
+- Ticker matching no longer calls Yahoo Finance directly, which the addon sandbox blocks. All lookups go through the market-data providers configured in Wealthfolio
+
+### Added
+
+- README: a "Privacy and data" section that lists what leaves the device
+
 ## [2.0.1] - 2026-12-02
 
 ### Changed

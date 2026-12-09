@@ -49,4 +49,20 @@ describe("account naming and lookup", () => {
       "byName",
     );
   });
+
+  it("never matches by name an account that holds a different IBKR account number", () => {
+    const accounts = [
+      { id: "otherIbkr", name: "IBKR-Main - USD", currency: "USD", accountNumber: "U1" },
+    ] as Account[];
+    expect(
+      findIbkrAccount(accounts, { ibkrAccount: "U2", name: "IBKR-Main - USD", currency: "USD" }),
+    ).toBeUndefined();
+    expect(
+      findIbkrAccount([{ ...accounts[0], id: "legacy", accountNumber: undefined }] as Account[], {
+        ibkrAccount: "U2",
+        name: "IBKR-Main - USD",
+        currency: "USD",
+      })?.id,
+    ).toBe("legacy");
+  });
 });

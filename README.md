@@ -9,7 +9,7 @@ Started as a fork of [CoolONEOfficial/wealthfolio-ibkr-addon](https://github.com
 - **CSV Import**: Upload multiple IBKR activity statement CSV files in a single import session
 - **Flex Query API**: Automatically fetch transactions via IBKR Flex Query with configurable auto-fetch
 - **Multi-Currency Support**: Automatically detects currencies and creates separate accounts per currency
-- **ISIN-Based Ticker Resolution**: Resolves IBKR symbols to Yahoo Finance compatible tickers
+- **ISIN-Based Ticker Resolution**: Matches IBKR instruments to symbols through the market-data providers configured in Wealthfolio
 - **FX Conversion Splitting**: Splits foreign exchange transactions into withdrawal/deposit pairs
 - **Transaction Types**: Handles trades, dividends, fees, deposits, withdrawals, and transfers
 - **Deduplication**: Every activity carries its IBKR TransactionID, so Wealthfolio skips transactions it already has, from CSV or Flex Query
@@ -187,7 +187,7 @@ The wizard opens from **Import CSV**, and for the first sync of a connection (st
 - See which accounts already exist and will be reused
 
 ### Step 4: Transaction Preview
-- View ticker resolution progress (ISIN → Yahoo tickers)
+- View ticker resolution progress (ISIN → market symbols)
 - Preview transactions grouped by currency account
 - Review any failed ticker resolutions
 
@@ -221,10 +221,19 @@ This addon requires the following permissions:
 |------------|---------|
 | accounts.getAll, accounts.create | Create and manage multi-currency accounts |
 | activities.getAll, activities.import, activities.checkImport | Import transactions and skip already imported ones |
-| market-data.searchTicker | Resolve ISIN symbols to market tickers |
+| market-data.searchTicker | Match ISINs and symbols to market tickers through your Wealthfolio market-data providers |
 | secrets.get, secrets.set, secrets.delete | Securely store Flex Query credentials |
 | events.onUpdateComplete | Trigger automatic Flex Query fetch |
 | network.request | Download Flex statements from `ndcdyn.interactivebrokers.com` only |
+
+## Privacy and data
+
+The addon has no server of its own and sends no analytics. Data leaves your device in two cases:
+
+- **Interactive Brokers**: the Flex Query connection sends your Flex Web Service token and Query ID to `ndcdyn.interactivebrokers.com` to download statements. The addon can reach no other host.
+- **Your Wealthfolio market-data providers**: to match a security, the addon asks Wealthfolio to search for its ISIN, CUSIP, FIGI, symbol or name. Wealthfolio forwards these searches to the market-data providers you configured (for example Yahoo Finance). Amounts, quantities and account data are not part of these searches.
+
+The token and Query ID stay in Wealthfolio's secret storage. Matched tickers are cached in the browser's local storage.
 
 ## Development
 

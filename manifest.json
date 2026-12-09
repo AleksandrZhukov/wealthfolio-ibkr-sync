@@ -1,7 +1,7 @@
 {
   "id": "ibkr-sync",
   "name": "IBKR Sync",
-  "version": "2.0.1",
+  "version": "2.0.2",
   "description": "Sync Interactive Brokers activity into Wealthfolio via Flex Query API or CSV statements, one account per currency, without duplicates",
   "author": "Oleksandr Zhukov",
   "main": "dist/addon.js",
@@ -62,7 +62,7 @@
       "functions": [
         "searchTicker"
       ],
-      "purpose": "Resolve IBKR symbols and ISINs to market tickers"
+      "purpose": "Match IBKR ISINs and symbols to market tickers through your Wealthfolio market-data providers"
     },
     {
       "category": "secrets",
